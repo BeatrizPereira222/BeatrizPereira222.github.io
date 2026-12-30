@@ -2,82 +2,117 @@
   "intro": "Physics from the ground up, one topic at a time: explanations, plots, animations and worked exercises. This is the book I'm writing, published here as the chapters are ready.",
   "levels": [
     {
-      "id": "movement",
-      "number": 1,
-      "name": "Movement",
-      "blurb": "How things move: position, velocity, acceleration, and motion in two dimensions.",
+      "id": "maths",
+      "number": 0,
+      "name": "Maths toolbox",
+      "blurb": "The mathematical tools the rest of the book uses, explained from scratch.",
       "chapters": [
         {
-          "slug": "motion-in-one-dimension",
-          "title": "Motion in one dimension",
-          "summary": "Rewsna on a straight road: position, velocity and acceleration, derivatives and integrals.",
-          "exercises": 5,
-          "media": "animation · plots"
-        },
-        {
-          "slug": "projectile-motion",
-          "title": "Projectile motion",
-          "summary": "Split the motion in two and a thrown ball becomes easy.",
-          "exercises": 2,
-          "media": "animation · plot"
+          "slug": "functions",
+          "path": "0-maths/functions",
+          "title": "Functions",
+          "summary": "TODO one sentence shown in the chapter list.",
+          "date": "2026-12-10",
+          "status": "soon"
         }
       ]
     },
     {
-      "id": "forces-energy",
-      "number": 2,
-      "name": "Forces and Energy",
-      "blurb": "Why things move the way they do, and the quantity that is never lost.",
-      "chapters": []
+      "id": "movement",
+      "number": 1,
+      "name": "Movement",
+      "blurb": "How things move and why: position, velocity, acceleration, motion in two dimensions, forces and energy.",
+      "chapters": [
+        {
+          "slug": "motion-in-one-dimension",
+          "path": "1-movement/motion-in-one-dimension",
+          "title": "Motion in one dimension",
+          "summary": "Start by understanding and describing movement. To describe motion and related concepts, we need some fundamental mathematical tools, such as equations, those concept will be introduce with the help of my friend Rewsna.",
+          "media": "animation · plots"
+        },
+        {
+          "slug": "projectile-motion",
+          "path": "1-movement/projectile-motion",
+          "title": "Projectile motion",
+          "summary": "Exploring two dimensional movements. Split the motion in two and a thrown ball becomes easy.",
+          "exercises": 2,
+          "media": "animation · plot",
+          "status": "soon"
+        },
+        {
+          "slug": "forces",
+          "path": "1-movement/forces",
+          "title": "Forces",
+          "summary": "Why things move the way they do: pushes, pulls and Newton's laws.",
+          "exercises": 1,
+          "media": "plots",
+          "date": "2026-12-30",
+          "status": "soon"
+        },
+        {
+          "slug": "energy",
+          "path": "1-movement/energy",
+          "title": "Energy",
+          "summary": "The quantity that is never lost: kinetic and potential energy, work and power.",
+          "exercises": 1,
+          "media": "plots",
+          "date": "2026-12-30",
+          "status": "soon"
+        }
+      ]
     },
     {
       "id": "thermodynamics",
-      "number": 3,
+      "number": 2,
       "name": "Thermodynamics",
       "blurb": "Heat, temperature and the laws that govern energy in motion.",
       "chapters": []
     },
     {
       "id": "electromagnetism",
-      "number": 4,
+      "number": 3,
       "name": "Electromagnetism",
       "blurb": "Charges, fields and light as an electromagnetic wave.",
       "chapters": [
         {
           "slug": "polarisation-of-light",
+          "path": "3-electromagnetism/polarisation-of-light",
           "title": "Polarisation of light",
           "summary": "The hidden direction of light, Malus's law and the Stokes parameters.",
           "exercises": 3,
-          "media": "animation · plot"
+          "media": "animation · plot",
+          "status": "soon"
         }
       ]
     },
     {
       "id": "quantum",
-      "number": 5,
+      "number": 4,
       "name": "Quantum Mechanics",
       "blurb": "The strange rules of the very small.",
       "chapters": []
     },
     {
       "id": "particles",
-      "number": 6,
+      "number": 5,
       "name": "Particles",
       "blurb": "What everything is made of.",
       "chapters": []
     },
     {
       "id": "sky",
-      "number": 7,
+      "number": 6,
       "name": "Exploring the Sky",
       "blurb": "The physics behind what we see when we look up.",
       "chapters": [
         {
           "slug": "rayleigh-scattering",
+          "path": "6-sky/rayleigh-scattering",
           "title": "Rayleigh scattering",
           "summary": "Why the sky is blue and polarised, derived from a tiny oscillating dipole.",
           "exercises": 2,
-          "media": "plots"
+          "media": "plots",
+          "status": "soon"
         }
       ]
     }

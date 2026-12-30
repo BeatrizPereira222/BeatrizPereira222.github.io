@@ -4,11 +4,9 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
-from figures import dark_style, save_png, save_gif, save_plot_json, BLUE, GOLD, VIOLET, MUTED
+from figures import article_figures, share, dark_style, save_png, save_gif, save_plot_json, BLUE, GOLD, VIOLET, MUTED
 
 dark_style()
-P = "content/physics/figures/"
-R = "content/research/figures/"
 
 # 1. Static PNG: position and velocity under constant acceleration
 t = np.linspace(0, 4, 200)
@@ -19,7 +17,7 @@ ax1.axhline(0, color=MUTED, lw=0.8)
 ax2.plot(t, v0 + a * t, color=GOLD); ax2.set(xlabel="t (s)", ylabel="v (m/s)", title="Velocity")
 ax2.axhline(0, color=MUTED, lw=0.8)
 fig.tight_layout()
-save_png(fig, P + "ball-thrown-up.png")
+save_png(fig, article_figures("motion-in-one-dimension") / "ball-thrown-up.png")
 
 # 2. Interactive plot: noisy free-fall measurements + least-squares fit
 rng = np.random.default_rng(7)
@@ -34,7 +32,7 @@ save_plot_json(
         {"x": tf, "y": np.polyval(c, tf), "mode": "lines", "name": f"fit: d = {c[0]:.2f} t² + …  →  g ≈ {2*c[0]:.2f} m/s²"},
     ],
     {"xaxis": {"title": {"text": "time t (s)"}}, "yaxis": {"title": {"text": "distance fallen d (m)"}}},
-    P + "free-fall-fit.json",
+    article_figures("motion-in-one-dimension") / "free-fall-fit.json",
 )
 
 # 3. GIF: projectile
@@ -52,7 +50,7 @@ def frame(i):
     arrow.set_offsets([[xs[i], ys[i]]]); arrow.set_UVC([v * np.cos(ang) * 0.35], [(v * np.sin(ang) - g * ts[i]) * 0.35])
     return trail, ball, arrow
 fig.tight_layout()
-save_gif(FuncAnimation(fig, frame, frames=len(ts), blit=False), P + "projectile.gif", fps=20)
+save_gif(FuncAnimation(fig, frame, frames=len(ts), blit=False), article_figures("projectile-motion") / "projectile.gif", fps=20)
 
 # 4. GIF: electric field of linearly vs circularly polarised light
 z = np.linspace(0, 4 * np.pi, 120)
@@ -73,7 +71,7 @@ def wave(i):
         ax.set_title(titles[k], color="#e8eaf4", pad=0)
         ax.set_axis_off(); ax.view_init(18, -60); ax.set_box_aspect((2.4, 1, 1), zoom=1.45)
     return []
-save_gif(FuncAnimation(fig, wave, frames=40), P + "polarised-waves.gif", fps=18)
+save_gif(FuncAnimation(fig, wave, frames=40), article_figures("polarisation-of-light") / "polarised-waves.gif", fps=18)
 
 # 5. Interactive: degree of polarisation vs scattering angle (Rayleigh)
 gam = np.linspace(0, 180, 181)
@@ -81,5 +79,6 @@ cg = np.cos(np.radians(gam))
 traces = [{"x": gam, "y": 100 * pm * (1 - cg**2) / (1 + cg**2), "mode": "lines", "name": f"P_max = {int(pm*100)}%"} for pm in (1.0, 0.75, 0.5)]
 save_plot_json(traces, {"xaxis": {"title": {"text": "scattering angle γ (degrees)"}, "dtick": 30},
                         "yaxis": {"title": {"text": "degree of polarisation (%)"}, "range": [0, 105]}},
-               R + "rayleigh-degree.json")
+               article_figures("rayleigh-model") / "rayleigh-degree.json")
+share(article_figures("rayleigh-model") / "rayleigh-degree.json", "why-is-the-sky-polarised", "rayleigh-scattering")
 print("done")

@@ -1,4 +1,4 @@
-/* Homepage: fills each section from the files in data/ and content/. */
+/* Homepage: fills each section from the files in content/ (one folder per tab). */
 (function () {
   const { $, $$, esc, getJSON, fmtDate, tags, settings, watchReveals, readLink } = Site;
 
@@ -41,7 +41,7 @@
   });
 
   /* ---------- 01 · Timeline: the past, now, and the plan ---------- */
-  if ($("#timeline")) getJSON("data/timeline.json").then((items) => {
+  if ($("#timeline")) getJSON("content/about/timeline.json").then((items) => {
     items.forEach((x, i) => (x._id = "tl-" + i));
 
     /* Education box */
@@ -141,7 +141,7 @@
 
   /* ---------- 01 · Projects ---------- */
   const STATUS = { ongoing: "Ongoing", paused: "Paused", done: "Done", idea: "Planned" };
-  if ($("#projectList")) getJSON("data/projects.json").then((items) => {
+  if ($("#projectList")) getJSON("content/home/projects.json").then((items) => {
     $("#projectList").innerHTML = items.map((p) => `
       <article class="card reveal">
         <div class="project-meta">
@@ -159,7 +159,7 @@
 
 
   /* ---------- 02 · Publications, talks and posters ---------- */
-  if ($("#featuredPaper")) getJSON("data/publications.json").then((pub) => {
+  if ($("#featuredPaper")) getJSON("content/research/publications.json").then((pub) => {
     const f = pub.featured;
     $("#featuredPaper").innerHTML = `
       <div class="paper-badge mono">${esc(f.role)} · ${esc(f.venue)} · ${esc(f.year)}</div>
@@ -216,7 +216,7 @@
     const card = (n) => `
       <a class="note reveal" data-kind="${esc(n.kind)}" href="${readLink("research", n.slug)}">
         <div class="note-top">
-          <span class="note-kind mono"><span aria-hidden="true">${KIND_GLYPH[n.kind] || "✦"}</span> ${esc(n.kind)}</span>
+          <span class="note-kind mono"><span aria-hidden="true">${KIND_GLYPH[n.kind] || "✦"}</span> ${esc(n.kind)}${n.draft ? ` <span class="ch-soon mono">Draft</span>` : ""}</span>
           <span class="mono muted">${fmtDate(n.date)}</span>
         </div>
         <h3>${esc(n.title)}</h3>
@@ -242,6 +242,38 @@
     watchReveals($("#researchList"));
   }).catch(fail("#researchList", "research notes"));
 
+
+  /* Small animated drawings, one per physics topic (SVG, 64 × 64, drawn in the topic colour) */
+  const TOPIC_ICONS = {
+    maths: `<path d="M8 54 H58 M10 56 V8" stroke="currentColor" stroke-opacity=".35" stroke-width="2" fill="none"/>
+      <path d="M10 44 C18 10, 26 10, 34 32 S50 54, 58 20" pathLength="100" stroke-dasharray="100" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round">
+        <animate attributeName="stroke-dashoffset" values="100;0;0;100" keyTimes="0;.5;.85;1" dur="4s" repeatCount="indefinite"/></path>`,
+    movement: `<path d="M2 16 H14 M2 56 H62" stroke="currentColor" stroke-opacity=".45" stroke-width="2.5"/>
+      <path d="M14 13 Q46 13 54 56" stroke="currentColor" stroke-opacity=".3" stroke-width="2" stroke-dasharray="3 4" fill="none"/>
+      <circle r="5" fill="currentColor"><animateMotion path="M14 10 Q44 10 51 51" dur="2.2s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.75;1" calcMode="spline" keySplines=".5 0 .9 .6;0 0 1 1"/></circle>`,
+    thermodynamics: `<rect x="25" y="5" width="14" height="42" rx="7" stroke="currentColor" stroke-width="2.5" fill="none"/>
+      <circle cx="32" cy="50" r="9" fill="currentColor"/>
+      <rect x="29" width="6" rx="3" fill="currentColor"><animate attributeName="y" values="36;12;36" dur="3.2s" repeatCount="indefinite"/><animate attributeName="height" values="14;38;14" dur="3.2s" repeatCount="indefinite"/></rect>
+      <path d="M48 40 q4 -5 0 -10 t0 -10 M54 44 q4 -5 0 -10 t0 -10" stroke="currentColor" stroke-opacity=".5" stroke-width="2" fill="none" stroke-linecap="round">
+        <animate attributeName="stroke-opacity" values="0;.6;0" dur="1.6s" repeatCount="indefinite"/></path>`,
+    electromagnetism: `<clipPath id="ti-em"><rect x="4" y="4" width="56" height="56"/></clipPath>
+      <path d="M4 32 H60" stroke="currentColor" stroke-opacity=".3" stroke-width="1.5"/>
+      <g clip-path="url(#ti-em)"><g><animateTransform attributeName="transform" type="translate" from="-32 0" to="0 0" dur="1.6s" repeatCount="indefinite"/>
+        <path d="M-28 32 q8 -22 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0" stroke="currentColor" stroke-width="3" fill="none"/>
+        <path d="M-28 32 q8 10 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0" stroke="currentColor" stroke-opacity=".5" stroke-width="2" fill="none"/></g></g>`,
+    quantum: `<circle cx="32" cy="32" r="5" fill="currentColor"/>
+      ${[0, 60, 120].map((a, i) => `<g transform="rotate(${a} 32 32)"><ellipse cx="32" cy="32" rx="25" ry="9" stroke="currentColor" stroke-opacity=".4" stroke-width="1.8" fill="none"/>
+        <circle r="3.2" fill="currentColor"><animateMotion path="M7 32 a25 9 0 1 0 50 0 a25 9 0 1 0 -50 0" dur="${2.4 + i * .7}s" repeatCount="indefinite"/></circle></g>`).join("")}`,
+    particles: `${["M32 32 Q46 22 58 24", "M32 32 Q22 18 26 6", "M32 32 Q42 46 30 58", "M32 32 Q16 38 6 30"].map((d, i) =>
+        `<path d="${d}" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round">
+          <animate attributeName="stroke-dashoffset" values="100;0;0" keyTimes="0;.4;1" dur="2.4s" begin="${i * .15}s" repeatCount="indefinite"/>
+          <animate attributeName="stroke-opacity" values="1;1;0" keyTimes="0;.6;1" dur="2.4s" begin="${i * .15}s" repeatCount="indefinite"/></path>`).join("")}
+      <circle cx="32" cy="32" r="4" fill="currentColor"><animate attributeName="r" values="2;6;2" dur="2.4s" repeatCount="indefinite"/></circle>`,
+    sky: `<path d="M38 10 A22 22 0 1 0 56 42 A17 17 0 1 1 38 10 Z" fill="currentColor"/>
+      ${[[12, 12, 0], [54, 14, .7], [10, 46, 1.3], [48, 56, .4], [24, 6, 1]].map(([x, y, d]) =>
+        `<circle cx="${x}" cy="${y}" r="1.8" fill="currentColor"><animate attributeName="opacity" values=".2;1;.2" dur="2s" begin="${d}s" repeatCount="indefinite"/></circle>`).join("")}`,
+  };
+
   /* ---------- 04 · Physics book ---------- */
   if ($("#book")) getJSON("content/physics/index.json").then((book) => {
     if (book.intro && $("#bookLede")) $("#bookLede").textContent = book.intro;
@@ -249,23 +281,20 @@
     $("#book").innerHTML = book.levels.map((lv) => `
       <div class="level reveal${lv.chapters.length ? "" : " is-soon"}" style="--lv:${lv.number}">
         <div class="level-head">
-          <span class="level-n mono">Topic ${lv.number}</span>
-          <h3>${esc(lv.name)}</h3>
-          <p>${esc(lv.blurb || "")}</p>
+          ${TOPIC_ICONS[lv.id] ? `<svg class="level-icon" viewBox="0 0 64 64" aria-hidden="true">${TOPIC_ICONS[lv.id]}</svg>` : ""}
+          <div><span class="level-n mono">Topic ${lv.number}</span>
+          <h3>${esc(lv.name)}</h3></div>
         </div>
         ${lv.chapters.length ? `<ol class="chapters">
           ${lv.chapters.map((ch, i) => {
             const n = `${lv.number}.${i + 1}`;
-            const extras = [ch.exercises ? `${ch.exercises} exercises` : "", ch.media ? ch.media : ""].filter(Boolean).join(" · ");
-            const inner = `<span class="ch-n mono">${n}</span>
-              <span class="ch-body"><span class="ch-title">${esc(ch.title)}</span>
-              ${ch.summary ? `<span class="ch-sum">${esc(ch.summary)}</span>` : ""}
-              ${extras ? `<span class="ch-extra mono">${esc(extras)}</span>` : ""}</span>
-              ${ch.status === "soon" ? `<span class="ch-soon mono">Soon</span>` : `<span class="ch-go" aria-hidden="true">→</span>`}`;
-            return `<li>${ch.status === "soon" ? `<div class="ch soon">${inner}</div>` : `<a class="ch" href="${readLink("physics", ch.slug)}">${inner}</a>`}</li>`;
+            const inner = `<span class="ch-n mono">${n}</span><span class="ch-title">${esc(ch.title)}</span>
+              ${ch.draft ? `<span class="ch-soon mono">Draft</span>` : ""}${ch.status === "soon" ? `<span class="ch-soon mono">Soon</span>` : `<span class="ch-go" aria-hidden="true">→</span>`}`;
+            return `<li>${ch.status === "soon" ? `<div class="ch soon">${inner}</div>` : `<a class="ch" href="${readLink("physics", ch.slug)}" title="${esc(ch.summary || "")}">${inner}</a>`}</li>`;
           }).join("")}
         </ol>` : `<p class="level-soon mono">Coming soon</p>`}
       </div>`).join("");
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelectorAll("#book .level-icon").forEach((s) => s.pauseAnimations && s.pauseAnimations());
     watchReveals($("#book"));
   }).catch(fail("#book", "the chapters"));
 
@@ -276,7 +305,7 @@
       .filter((ch) => ch.status !== "soon");
     const blocks = await Promise.all(chapters.map(async (ch) => {
       let md = "";
-      try { md = await fetch(`content/physics/${ch.slug}.md`).then((r) => (r.ok ? r.text() : "")); } catch (_) {}
+      try { md = await fetch(`content/physics/${ch.path}/${ch.slug}.md`).then((r) => (r.ok ? r.text() : "")); } catch (_) {}
       const ex = [...md.matchAll(/^:::exercise\s*(.*)$/gm)].map((m, i) => ({ n: i + 1, title: m[1].trim() || `Exercise ${i + 1}` }));
       return { ch, ex };
     }));

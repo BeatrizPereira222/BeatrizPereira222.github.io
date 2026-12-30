@@ -1,5 +1,5 @@
 """Static figure: elliptical, circular, linear and unpolarised light as waves along the beam,
-with the end-on view of the electric field.  →  content/research/figures/polarisation-states.png"""
+with the end-on view of the electric field.  →  content/…/jones-calculus/figures/polarisation-states.png"""
 import sys
 from pathlib import Path
 import numpy as np
@@ -8,7 +8,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 sys.path.append(str(Path(__file__).parent))
 from figures import dark_style, BG, TEXT, MUTED, BLUE, GOLD, VIOLET, GREEN
-OUT = Path(__file__).resolve().parent.parent / "content" / "research" / "figures"
+from figures import article_figures
+OUT = article_figures("jones-calculus")
 dark_style()
 z = np.linspace(0, 4 * np.pi, 400)
 rng = np.random.default_rng(3); seg = rng.uniform(0, np.pi, 40)

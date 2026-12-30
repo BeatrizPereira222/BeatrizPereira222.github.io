@@ -1,5 +1,5 @@
 """Light meets a particle: most is scattered in all directions, some is absorbed (and heats it),
-some passes straight on.   python tools/make_scattering_gif.py  →  content/research/figures/scattering.gif"""
+some passes straight on.   python tools/make_scattering_gif.py  →  content/…/scattering/figures/scattering.gif"""
 import sys
 from pathlib import Path
 import numpy as np
@@ -10,7 +10,8 @@ from matplotlib.animation import FuncAnimation, PillowWriter
 from matplotlib.patches import Circle
 sys.path.append(str(Path(__file__).parent))
 from figures import dark_style, BG, TEXT, MUTED, BLUE, GOLD
-OUT = Path(__file__).resolve().parent.parent / "content" / "research" / "figures"
+from figures import article_figures
+OUT = article_figures("scattering")
 dark_style()
 RED = "#ff8a7a"
 rng = np.random.default_rng(7)

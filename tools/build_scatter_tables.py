@@ -1,4 +1,4 @@
-"""Builds data/scatter-tables.json for the Sky Lab (step 4).
+"""Builds content/research/sky-lab/scatter-tables.json for the Sky Lab (step 4).
 Run next to your own analysis code (mie_size_dist.py, quadrature.py, miepython 2.5.5) and moonlit_data.csv:
     python tools/build_scatter_tables.py
 Rayleigh and Mie (4 Jones+13 species) amplitudes are normalised as phase functions; eta and u are fitted
@@ -42,4 +42,4 @@ for b in 'BVRI':
           '| Mie alone p(90)',round(pm[90],2),'| R/M weight ratio',round(eta/(1-eta),2) if eta<1 else 'inf')
     out['bands'][b]={'wave':wave[b],'m':m_tab4[b],'ray_s1':r1.round(6).tolist(),'ray_s2':r2.round(6).tolist(),
         'mie_s1':m1.round(8).tolist(),'mie_s2':m2.round(8).tolist(),'fit':{'eta':round(eta,4),'u':round(u,4),'C':C}}
-json.dump(out,open('data/scatter-tables.json','w'))
+json.dump(out,open('content/research/sky-lab/scatter-tables.json','w'))

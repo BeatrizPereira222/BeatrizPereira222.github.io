@@ -1,5 +1,5 @@
 """The polarisation states of the Stokes-parameter table, animated, each with its Stokes vector.
-    python tools/make_stokes_states_gif.py  →  content/research/figures/stokes-states.gif"""
+    python tools/make_stokes_states_gif.py  →  content/…/stokes-parameters/figures/stokes-states.gif"""
 import sys
 from pathlib import Path
 import numpy as np
@@ -9,7 +9,8 @@ import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation, PillowWriter
 sys.path.append(str(Path(__file__).parent))
 from figures import dark_style, BG, TEXT, MUTED, BLUE, GOLD, VIOLET, GREEN
-OUT = Path(__file__).resolve().parent.parent / "content" / "research" / "figures"
+from figures import article_figures
+OUT = article_figures("stokes-parameters")
 dark_style()
 N = 60
 rng = np.random.default_rng(5); seg = rng.uniform(0, np.pi, 200)

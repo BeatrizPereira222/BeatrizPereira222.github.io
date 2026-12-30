@@ -1,5 +1,5 @@
 """What Q, U and V measure: differences of intensities through pairs of analysers.
-    python tools/make_stokes_qu_figure.py  →  content/research/figures/stokes-qu.png"""
+    python tools/make_stokes_qu_figure.py  →  content/…/stokes-parameters/figures/stokes-qu.png"""
 import sys
 from pathlib import Path
 import numpy as np
@@ -9,7 +9,8 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrowPatch, Circle
 sys.path.append(str(Path(__file__).parent))
 from figures import dark_style, BG, TEXT, MUTED, BLUE, GOLD, VIOLET, GREEN
-OUT = Path(__file__).resolve().parent.parent / "content" / "research" / "figures"
+from figures import article_figures
+OUT = article_figures("stokes-parameters")
 dark_style()
 RED = "#ff8a7a"
 

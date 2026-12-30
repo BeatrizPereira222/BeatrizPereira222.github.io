@@ -3,26 +3,31 @@ Helpers to make figures for the website from Python.
 
     from figures import dark_style, save_png, save_gif, save_plot_json
 
-Three kinds of figure, all referenced from Markdown in content/<section>/:
+Each article keeps its figures in its own folder:  content/.../<slug>/figures/
+    article_figures("stokes-parameters")  → that folder (as a Path), whatever tab it is in.
+
+Three kinds of figure, referenced from the article's Markdown as figures/<name>:
 
 1. Static image (matplotlib → PNG or SVG)
-       save_png(fig, "content/physics/figures/my-plot.png")
+       save_png(fig, "article_figures("my-chapter") / "my-plot.png"")
        Markdown:  ![](figures/my-plot.png "Caption under the figure")
 
 2. Animation (matplotlib FuncAnimation → GIF)
-       save_gif(anim, "content/physics/figures/my-anim.gif", fps=20)
+       save_gif(anim, "article_figures("my-chapter") / "my-anim.gif"", fps=20)
        Markdown:  ![](figures/my-anim.gif "Caption")
 
 3. Interactive plot (zoom, hover values) — rendered by Plotly in the browser
        save_plot_json([{"x": x, "y": y, "name": "data", "mode": "markers"}],
-                      {"xaxis": {"title": {"text": "t (s)"}}}, "content/physics/figures/my-plot.json")
+                      {"xaxis": {"title": {"text": "t (s)"}}}, article_figures("my-chapter") / "my-plot.json")
        Markdown:
            ```plot
            {"src": "figures/my-plot.json", "caption": "Caption", "height": 400}
            ```
-       If you already use the plotly Python package:  fig.write_json("content/physics/figures/my-plot.json")
+       If you already use the plotly Python package:  fig.write_json(article_figures("my-chapter") / "my-plot.json")
 """
 import json
+import shutil
+from pathlib import Path
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -43,6 +48,25 @@ def dark_style():
         "axes.prop_cycle": matplotlib.cycler(color=[BLUE, GOLD, VIOLET, GREEN]),
         "font.size": 12, "axes.titlesize": 13, "legend.frameon": False, "lines.linewidth": 2.2,
     })
+
+
+CONTENT = Path(__file__).resolve().parent.parent / "content"
+
+
+def article_figures(slug):
+    """The figures/ folder of the article called <slug> (research or physics)."""
+    found = [p.parent for p in CONTENT.rglob(f"{slug}/{slug}.md")]
+    if not found:
+        raise FileNotFoundError(f"No article folder called '{slug}' under content/")
+    out = found[0] / "figures"
+    out.mkdir(exist_ok=True)
+    return out
+
+
+def share(path, *slugs):
+    """Copy a figure that several articles use into their figures/ folders too."""
+    for s in slugs:
+        shutil.copy2(path, article_figures(s) / Path(path).name)
 
 
 def save_png(fig, path, dpi=160):

@@ -390,7 +390,7 @@
 
   // ---------- start ----------
   sync(); $("stepExplain").innerHTML = STEPS[1].explain;
-  Promise.all([fetch("data/paranal-observations.json").then((r) => r.json()), fetch("data/scatter-tables.json").then((r) => r.json())])
+  Promise.all([fetch("content/research/sky-lab/paranal-observations.json").then((r) => r.json()), fetch("content/research/sky-lab/scatter-tables.json").then((r) => r.json())])
     .then(([o, t]) => { obsData = o; tables = t; applyBand(); schedule(); drawChart(); })
     .catch(() => { $("hoverInfo").textContent = "Couldn't load the data files."; });
   applyBand(); render();

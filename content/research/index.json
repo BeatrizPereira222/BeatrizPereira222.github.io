@@ -1,6 +1,7 @@
 [
   {
     "slug": "moonlit-sky-paranal",
+    "path": "articles/moonlit-sky-paranal",
     "kind": "Paper overview",
     "date": "2026-10-11",
     "title": "Moonlit sky polarization patterns from Cerro Paranal",
@@ -21,6 +22,7 @@
   },
   {
     "slug": "polarisation-electric-field",
+    "path": "articles/polarisation-electric-field",
     "kind": "Topic",
     "date": "2026-10-11",
     "title": "Polarisation and the electric field",
@@ -32,6 +34,7 @@
   },
   {
     "slug": "stokes-parameters",
+    "path": "articles/stokes-parameters",
     "kind": "Topic",
     "date": "2026-10-11",
     "title": "Stokes parameters",
@@ -43,6 +46,7 @@
   },
   {
     "slug": "jones-calculus",
+    "path": "articles/jones-calculus",
     "kind": "Topic",
     "date": "2026-10-11",
     "title": "Jones calculus",
@@ -54,6 +58,7 @@
   },
   {
     "slug": "mueller-formalism",
+    "path": "articles/mueller-formalism",
     "kind": "Topic",
     "date": "2026-10-11",
     "title": "Mueller formalism",
@@ -65,6 +70,7 @@
   },
   {
     "slug": "scattering",
+    "path": "articles/scattering",
     "kind": "Topic",
     "date": "2026-10-11",
     "title": "Scattering",
@@ -76,6 +82,7 @@
   },
   {
     "slug": "rayleigh-model",
+    "path": "articles/rayleigh-model",
     "kind": "Topic",
     "date": "2026-10-11",
     "title": "The Rayleigh model",
@@ -87,6 +94,7 @@
   },
   {
     "slug": "lorenz-mie-theory",
+    "path": "articles/lorenz-mie-theory",
     "kind": "Topic",
     "date": "2026-10-11",
     "title": "Lorenz–Mie theory",
@@ -98,6 +106,7 @@
   },
   {
     "slug": "moon-polarimetric-properties",
+    "path": "articles/moon-polarimetric-properties",
     "kind": "Topic",
     "date": "2026-10-11",
     "title": "The Moon's polarimetric properties",

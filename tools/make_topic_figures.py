@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 from scipy.interpolate import PchipInterpolator
 sys.path.append(str(Path(__file__).parent))
 from figures import dark_style, save_png, TEXT, MUTED, BLUE, GOLD, VIOLET, GREEN
-OUT = Path(__file__).resolve().parent.parent / "content" / "research" / "figures"
+from figures import article_figures, share
 dark_style()
 
 # ---------- Scattering regimes: particle radius vs wavelength, lines of constant x = 2πr/λ ----------
@@ -28,7 +28,8 @@ for r, lab in [(1e-10, "air molecules"), (1e-7, "aerosols, smoke, haze"), (1e-5,
 ax.axvspan(4e-7, 7e-7, color=GOLD, alpha=.12); ax.text(4.5e-7, 2e-2, "visible", color=GOLD, fontsize=9, rotation=90, va="top")
 ax.set_xlim(1e-7, 1e-1); ax.set_ylim(2e-11, 1e-1)
 ax.set_xlabel("wavelength of the light (m)"); ax.set_ylabel("particle radius (m)")
-save_png(fig, OUT / "scattering-regimes.png")
+save_png(fig, article_figures("lorenz-mie-theory") / "scattering-regimes.png")
+share(article_figures("lorenz-mie-theory") / "scattering-regimes.png", "scattering")
 
 # ---------- Lunar polarisation curve (schematic, after Dollfus & Bowell 1971) ----------
 fig, ax = plt.subplots(figsize=(7, 4.4))
@@ -44,5 +45,5 @@ ax.annotate("inversion at 24°", (24, 0), xytext=(40, 2.3), color=TEXT, fontsize
 ax.set_xlim(0, 150); ax.set_ylim(-4.5, 17)
 ax.set_xlabel("phase angle (°)   ·   0° = full Moon"); ax.set_ylabel("degree of polarisation (%)")
 ax.legend(loc="upper left", frameon=False, fontsize=10)
-save_png(fig, OUT / "moon-polarisation-curve.png")
+save_png(fig, article_figures("moon-polarimetric-properties") / "moon-polarisation-curve.png")
 print("ok")

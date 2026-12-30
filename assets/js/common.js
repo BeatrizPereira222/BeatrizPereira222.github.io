@@ -30,7 +30,7 @@ window.Site = (function () {
   if (year) year.textContent = new Date().getFullYear();
 
   // Site settings are loaded once and shared.
-  const settings = getJSON("data/site.json").catch(() => ({}));
+  const settings = getJSON("content/home/site.json").catch(() => ({}));
   settings.then((site) => {
     if (!site.logo) return;
     const img = new Image();

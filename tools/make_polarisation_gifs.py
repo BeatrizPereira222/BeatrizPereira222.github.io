@@ -1,6 +1,6 @@
 """Animations for the 'Polarisation and the electric field' topic.
     python tools/make_polarisation_gifs.py
-Writes content/research/figures/em-wave.gif."""
+Writes content/…/polarisation-electric-field/figures/em-wave.gif."""
 import sys
 from pathlib import Path
 import numpy as np
@@ -11,7 +11,8 @@ from matplotlib.animation import FuncAnimation, PillowWriter
 sys.path.append(str(Path(__file__).parent))
 from figures import dark_style, BG, TEXT, MUTED, BLUE, GOLD, VIOLET
 
-OUT = Path(__file__).resolve().parent.parent / "content" / "research" / "figures"
+from figures import article_figures
+OUT = article_figures("polarisation-electric-field")
 dark_style()
 N = 48                                   # frames per period
 

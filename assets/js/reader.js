@@ -1,6 +1,7 @@
 /* Reader for book chapters and research notes.
    URL: read.html?c=<collection>&s=<slug>   e.g. read.html?c=physics&s=motion-in-one-dimension
-   Markdown lives in content/<collection>/<slug>.md and can contain:
+   Each article lives in its own folder (listed as "path" in content/<collection>/index.json):
+     content/<collection>/<path>/<slug>.md, with its images in <path>/figures/. The Markdown can contain:
      $inline$ and $$display$$ maths (KaTeX)
      ```plot  {Plotly JSON}  ```   or   ```plot {"src": "figures/my-plot.json"} ```
      ![caption](figures/image.png "caption")  → figure with caption (PNG, SVG, GIF all work)
@@ -11,7 +12,7 @@
   const params = new URLSearchParams(location.search);
   const coll = (params.get("c") || "").replace(/[^a-z0-9-]/gi, "");
   const slug = (params.get("s") || "").replace(/[^a-z0-9-]/gi, "");
-  const base = `content/${coll}/`;
+  let base = `content/${coll}/`; // becomes the article's own folder once the index is read
   const main = $("#doc"), head = $("#docHead"), tocEl = $("#toc"), pager = $("#pager");
 
   const SECTIONS = {
@@ -33,6 +34,7 @@
   const pos = ready.findIndex((x) => x.slug === slug);
   const item = ready[pos];
   if (!item) return fail("This page is still being written.");
+  if (item.path) base += item.path + "/"; // the article's own folder, e.g. content/research/articles/stokes-parameters/
 
   document.title = `${item.title} · Beatriz Pereira`;
   const crumb = coll === "physics" ? `${section.name} · ${item.level}` : `${section.name} · ${item.kind || ""}`;
@@ -42,6 +44,7 @@
   let src;
   try { const r = await fetch(base + slug + ".md"); if (!r.ok) throw 0; src = await r.text(); }
   catch (_) { return fail("Couldn't load this page."); }
+  src = src.replace(/^---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*\r?\n?/, ""); // header with title, date… (read by tools/content.py)
 
   const html = render(src);
   const words = src.replace(/```[\s\S]*?```/g, "").split(/\s+/).length;
@@ -76,6 +79,7 @@
 
   await renderPlots();
   await renderSkySims();
+  await renderSnailGames();
   if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
 
   // =====================================================================
@@ -87,9 +91,30 @@
     md = parts.map((p, i) => {
       if (i % 2) return p;
       return p
+        // LaTeX-style maths: \begin{equation|align|gather|multline}…\end{…}, \[ … \], \( … \)
+        .replace(/\\begin\{(equation|align|gather|multline|eqnarray)(\*?)\}([\s\S]+?)\\end\{\1\2\}/g, (_, env, star, body) => {
+          body = body.replace(/\\label\{[^}]*\}/g, "");
+          if (env === "eqnarray") env = "align";
+          return `\n\n${stash(`\\begin{${env}${star}}${body}\\end{${env}${star}}`, true)}\n\n`;
+        })
+        .replace(/(^|[^\\])\\\[([\s\S]+?)\\\]/g, (_, pre, t) => `${pre}\n\n${stash(t, true)}\n\n`)
+        .replace(/\\\(([\s\S]+?)\\\)/g, (_, t) => stash(t, false))
         .replace(/\$\$([\s\S]+?)\$\$/g, (_, t) => `\n\n${stash(t, true)}\n\n`)
         .replace(/(^|[^\\$])\$(?!\s)([^$\n]+?)(?<!\s)\$/g, (_, pre, t) => pre + stash(t, false));
     }).join("");
+
+    // 1b. A few LaTeX text commands (maths is already stashed away, so it isn't touched)
+    md = md.split(/(```[\s\S]*?```)/g).map((p, i) => i % 2 ? p : p
+      .replace(/^\\section\*?\{(.+)\}\s*$/gm, "## $1")
+      .replace(/^\\subsection\*?\{(.+)\}\s*$/gm, "### $1")
+      .replace(/^\\subsubsection\*?\{(.+)\}\s*$/gm, "#### $1")
+      .replace(/\\textbf\{([^{}]+)\}/g, "**$1**")
+      .replace(/\\(?:emph|textit)\{([^{}]+)\}/g, "*$1*")
+      .replace(/\\texttt\{([^{}]+)\}/g, "`$1`")
+      .replace(/\\href\{([^{}]+)\}\{([^{}]+)\}/g, "[$2]($1)")
+      .replace(/\\url\{([^{}]+)\}/g, "<$1>")
+      .replace(/\\%/g, "%")
+    ).join("");
 
     // 2. ::: containers (exercise, solution, note)
     const stack = []; let exN = 0;
@@ -113,6 +138,7 @@
       renderer: {
         code(code, lang) {
           if ((lang || "").trim() === "plot") return `<figure class="plot-fig"><div class="plot" data-spec="${esc(code)}"></div></figure>`;
+          if ((lang || "").trim() === "snailgame") return `<div class="snailgame" data-spec="${esc(code)}"></div>`;
           if ((lang || "").trim() === "skysim") {
             let cap = ""; try { cap = JSON.parse(code).caption || ""; } catch (_) {}
             return `<figure class="skysim-fig"><div class="skysim" data-spec="${esc(code)}"></div>${cap ? `<figcaption>${esc(cap)}</figcaption>` : ""}</figure>`;
@@ -175,6 +201,21 @@
     }
   }
 
+  // ---------- Snail tracking games (script only downloaded if the page has one) ----------
+  async function renderSnailGames() {
+    const boxes = $$(".snailgame", main);
+    if (!boxes.length) return;
+    const load = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    try {
+      if (!window.Plotly) await load("assets/vendor/plotly.min.js");
+      if (!window.SnailGame) await load("assets/js/snailgame.js");
+    } catch (e) { boxes.forEach((b) => (b.textContent = "Couldn't load the snail game.")); return; }
+    for (const box of boxes) {
+      try { SnailGame.mount(box, JSON.parse(box.dataset.spec)); }
+      catch (e) { box.textContent = "Couldn't draw the snail game."; console.error(e); }
+    }
+  }
+
   // ---------- Interactive plots (Plotly is only downloaded if the page has one) ----------
   async function renderPlots() {
     const boxes = $$(".plot", main);
@@ -198,16 +239,69 @@
     for (const box of boxes) {
       try {
         let spec = JSON.parse(box.dataset.spec);
-        if (spec.src) spec = { ...(await getJSON(base + spec.src)), caption: spec.caption, height: spec.height };
+        if (spec.src) spec = { ...(await getJSON(base + spec.src)), caption: spec.caption, height: spec.height, tangent: spec.tangent };
         if (spec.fn) spec = fromFunctions(spec);
         const layout = merge(merge({}, theme), spec.layout || {});
         box.style.height = (spec.height || 380) + "px";
         await Plotly.newPlot(box, spec.data, layout, { responsive: true, displaylogo: false, modeBarButtonsToRemove: ["lasso2d", "select2d"] });
+        if (spec.tangent) addTangent(box, spec.tangent === true ? {} : spec.tangent, "#8fe3b0");
         if (spec.caption) box.insertAdjacentHTML("afterend", `<figcaption>${esc(spec.caption)}</figcaption>`);
       } catch (e) {
         box.innerHTML = `<p class="muted">Plot error: ${esc(e.message)}</p>`;
       }
     }
+  }
+
+  /* Tangent that follows the mouse (or finger) along a curve. In the Markdown:
+       ```plot
+       {"src": "figures/x.json", "tangent": {"trace": 0, "label": "v = {slope} m/s", "unit": "s"}}
+       ```
+     or just "tangent": true. trace = which line of the plot (0 = first); label/unit are optional.
+     A box in the top-left corner shows the angle of the tangent as drawn on screen (θ) and the label. */
+  function addTangent(box, opt, color) {
+    const ti = opt.trace || 0, curve = box.data[ti];
+    if (!curve || !curve.x || curve.x.length < 3) return;
+    const X = curve.x.map(Number), Y = curve.y.map(Number);
+    const [x0, x1] = [Math.min(...X), Math.max(...X)];
+    const half = (opt.span || 0.12) * (x1 - x0);                    // half-length of the tangent, in x units
+    const label = opt.label || "slope = {slope}";
+    const fmt = (v) => { const s = Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2); return /^-0(\.0+)?$/.test(s) ? s.slice(1) : s; };
+    // Freeze the axes so they don't jump around while the tangent moves, and let the curve report hovers.
+    const xr = box._fullLayout.xaxis.range.slice(), yr = box._fullLayout.yaxis.range.slice();
+    Plotly.relayout(box, { "xaxis.range": xr, "yaxis.range": yr, "xaxis.autorange": false, "yaxis.autorange": false, hovermode: "x" });
+    Plotly.restyle(box, { hoverinfo: "none" }, [ti]);
+    const n = box.data.length;
+    const info = document.createElement("div");                     // the box in the top-left corner
+    info.className = "tangent-info mono"; info.hidden = true; info.style.setProperty("--c", color);
+    box.parentElement.style.position = "relative"; box.parentElement.appendChild(info);
+    Plotly.addTraces(box, [
+      { x: [], y: [], mode: "lines", line: { color, width: 2.5 }, name: "tangent", hoverinfo: "skip", showlegend: true, visible: false },
+      { x: [], y: [], mode: "markers", marker: { color, size: 11, line: { color: "#05060a", width: 1 } }, hoverinfo: "skip", showlegend: false, visible: false },
+    ]);
+    box.on("plotly_hover", (ev) => {
+      const p = ev.points.find((q) => q.curveNumber === ti) || ev.points[0];
+      if (!p) return;
+      let i = X.findIndex((x) => x >= +p.x); if (i < 0) i = X.length - 1;
+      const N = X.length - 1, xc = X[i], yc = Y[i];
+      let slope;                                                     // derivative from the curve's own points
+      if (i === 0) slope = (-3 * Y[0] + 4 * Y[1] - Y[2]) / (X[2] - X[0]);            // start: 2nd-order forward
+      else if (i === N) slope = (3 * Y[N] - 4 * Y[N - 1] + Y[N - 2]) / (X[N] - X[N - 2]); // end: 2nd-order backward
+      else slope = (Y[i + 1] - Y[i - 1]) / (X[i + 1] - X[i - 1]);                     // middle: central
+      if (Math.abs(slope) < 1e-3 * Math.abs((yr[1] - yr[0]) / (xr[1] - xr[0]))) slope = 0; // rounding noise → 0
+      // Angle as drawn: convert the slope from data units to screen pixels (depends on the axes' scales)
+      const fx = box._fullLayout.xaxis, fy = box._fullLayout.yaxis;
+      const px = slope * (fy._length / (yr[1] - yr[0])) / (fx._length / (xr[1] - xr[0]));
+      const angle = (Math.atan(px) * 180) / Math.PI;
+      const at = `${fmt(xc)}${opt.unit ? " " + opt.unit : ""}`;
+      Plotly.restyle(box, {
+        x: [[xc - half, xc + half], [xc]], y: [[yc - slope * half, yc + slope * half], [yc]],
+        name: [`tangent at ${at}`, ""], visible: [true, true],
+      }, [n, n + 1]);
+      info.innerHTML = `<strong>t = ${esc(at)}</strong><span>inclination θ = ${(Math.abs(angle) < 0.05 ? 0 : angle).toFixed(1)}°</span><span>${esc(label.replace("{slope}", fmt(slope)))}</span>`;
+      info.style.left = box.offsetLeft + fx._offset + 12 + "px"; info.style.top = box.offsetTop + fy._offset + 12 + "px";
+      info.hidden = false;
+    });
+    box.on("plotly_unhover", () => { Plotly.restyle(box, { visible: [false, false] }, [n, n + 1]); info.hidden = true; });
   }
 
   /* Quick function plots without Python:

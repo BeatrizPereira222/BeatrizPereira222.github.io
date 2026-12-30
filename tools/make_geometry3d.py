@@ -1,9 +1,10 @@
 """Interactive 3D scattering geometry (Plotly JSON) for the 'Scattering' topic.
-    python tools/make_geometry3d.py  →  content/research/figures/scattering-geometry-3d.json"""
+    python tools/make_geometry3d.py  →  content/…/scattering/figures/scattering-geometry-3d.json"""
 import json
 from pathlib import Path
 import numpy as np
-OUT = Path(__file__).resolve().parent.parent / "content" / "research" / "figures"
+from figures import article_figures
+OUT = article_figures("scattering")
 GOLD, BLUE, VIOLET, MUTED, TEXT, GREEN = "#f3c88b", "#9fb4ff", "#c79bff", "#9097b3", "#e8eaf4", "#8fe3b0"
 D = np.pi / 180
 def unit(alt, az): return np.array([np.cos(alt * D) * np.sin(az * D), np.cos(alt * D) * np.cos(az * D), np.sin(alt * D)])

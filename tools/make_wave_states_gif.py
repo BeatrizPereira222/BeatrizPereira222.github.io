@@ -1,7 +1,7 @@
 """Waves travelling along their direction of propagation, for elliptical, circular,
 linear and unpolarised light (after Figure 1.2 of my thesis). At the front of each wave,
 a plane shows the shape the electric field traces.
-    python tools/make_wave_states_gif.py   →  content/research/figures/polarisation-waves.gif"""
+    python tools/make_wave_states_gif.py   →  content/…/polarisation-electric-field/figures/polarisation-waves.gif"""
 import sys
 from pathlib import Path
 import numpy as np
@@ -12,7 +12,8 @@ from matplotlib.animation import FuncAnimation, PillowWriter
 sys.path.append(str(Path(__file__).parent))
 from figures import dark_style, BG, TEXT, MUTED, BLUE, GOLD, VIOLET, GREEN
 
-OUT = Path(__file__).resolve().parent.parent / "content" / "research" / "figures"
+from figures import article_figures
+OUT = article_figures("polarisation-electric-field")
 dark_style()
 N = 60
 Z = 4 * np.pi                                 # the front of the wave

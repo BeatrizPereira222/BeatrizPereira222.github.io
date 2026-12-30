@@ -1,0 +1,47 @@
+{
+  "intro": "Physics from the ground up, one topic at a time: explanations, plots, animations and worked exercises. This is the book I'm writing, published here as the chapters are ready.",
+  "levels": [
+    {
+      "id": "maths",
+      "number": 0,
+      "name": "Maths toolbox",
+      "blurb": "The mathematical tools the rest of the book uses, explained from scratch."
+    },
+    {
+      "id": "movement",
+      "number": 1,
+      "name": "Movement",
+      "blurb": "How things move and why: position, velocity, acceleration, motion in two dimensions, forces and energy."
+    },
+    {
+      "id": "thermodynamics",
+      "number": 2,
+      "name": "Thermodynamics",
+      "blurb": "Heat, temperature and the laws that govern energy in motion."
+    },
+    {
+      "id": "electromagnetism",
+      "number": 3,
+      "name": "Electromagnetism",
+      "blurb": "Charges, fields and light as an electromagnetic wave."
+    },
+    {
+      "id": "quantum",
+      "number": 4,
+      "name": "Quantum Mechanics",
+      "blurb": "The strange rules of the very small."
+    },
+    {
+      "id": "particles",
+      "number": 5,
+      "name": "Particles",
+      "blurb": "What everything is made of."
+    },
+    {
+      "id": "sky",
+      "number": 6,
+      "name": "Exploring the Sky",
+      "blurb": "The physics behind what we see when we look up."
+    }
+  ]
+}
